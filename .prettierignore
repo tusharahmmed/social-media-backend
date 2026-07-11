@@ -1,0 +1,7 @@
+# .prettierignore
+dist/
+node_modules/
+logs/
+.env
+.vercel
+src/generated/prisma

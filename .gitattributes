@@ -1,0 +1,17 @@
+# Set default behavior to automatically handle line endings
+* text=auto
+
+# Force text files to use LF (UNIX) line endings when committed
+*.js text eol=lf
+*.mjs text eol=lf
+*.ts text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.prisma text eol=lf
+
+# Ensure binary files are left completely untouched
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
