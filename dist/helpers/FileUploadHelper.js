@@ -6,7 +6,7 @@ import path from 'node:path';
 // import { CloudinaryStorage } from 'multer-storage-cloudinary';
 import httpStatus from 'http-status';
 import { v4 as uuidv4 } from 'uuid';
-import ApiError from '../errors/ApiError';
+import ApiError from '../errors/ApiError.js';
 // cloudinary.config({
 //   cloud_name: config.cloudinary.cloudName,
 //   api_key: config.cloudinary.apiKey,

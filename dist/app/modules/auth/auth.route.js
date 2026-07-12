@@ -1,10 +1,10 @@
 import { Router, } from 'express';
 import httpStatus from 'http-status';
-import config from '../../../config';
-import ApiError from '../../../errors/ApiError';
-import validateRequest from '../../middlewares/validateRequest';
-import { AuthController } from './auth.controller';
-import { AuthValidation } from './auth.validation';
+import config from '../../../config/index.js';
+import ApiError from '../../../errors/ApiError.js';
+import validateRequest from '../../middlewares/validateRequest.js';
+import { AuthController } from './auth.controller.js';
+import { AuthValidation } from './auth.validation.js';
 const router = Router();
 /**
  * @swagger

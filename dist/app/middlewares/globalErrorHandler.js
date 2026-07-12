@@ -1,12 +1,12 @@
-import config from '../../config';
-import ApiError from '../../errors/ApiError';
-import handleValidationError from '../../errors/handleValidationError';
-import { Prisma } from '../../generated/prisma/client';
+import config from '../../config/index.js';
+import ApiError from '../../errors/ApiError.js';
+import handleValidationError from '../../errors/handleValidationError.js';
+import { Prisma } from '../../generated/prisma/client.js';
 import httpStatus from 'http-status';
 import jwt from 'jsonwebtoken';
 import { ZodError } from 'zod';
-import handleClientError from '../../errors/handleClientError';
-import handleZodError from '../../errors/handleZodError';
+import handleClientError from '../../errors/handleClientError.js';
+import handleZodError from '../../errors/handleZodError.js';
 const globalErrorHandler = (error, req, res, next) => {
     // config.env === 'development'
     //   ? console.log(`🐱‍🏍 globalErrorHandler ~~`, { error })

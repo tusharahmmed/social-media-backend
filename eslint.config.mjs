@@ -5,7 +5,7 @@ import prettierPlugin from 'eslint-config-prettier';
 
 export default [
   {
-    files: ['*.js', '*.ts', '*.tsx', 'src/**/*.{js,ts,tsx}'], // Apply these settings only to TypeScript files
+    files: ['src/**/*.{js,ts,tsx}'], // Lint source files included by tsconfig.json
     languageOptions: {
       ecmaVersion: 2021, // Support for ES2021 features
       sourceType: 'module', // Enable ES modules (import/export)
@@ -58,6 +58,7 @@ export default [
       'logs/',
       '.env',
       'src/generated/prisma',
+      'prisma.config.ts',
       'prisma.config.js',
     ], // Ignore files/folders
   },

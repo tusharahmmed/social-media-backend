@@ -1,7 +1,7 @@
 import httpStatus from 'http-status';
-import config from '../../config';
-import ApiError from '../../errors/ApiError';
-import { jwtHelpers } from '../../helpers/jwtHelpers';
+import config from '../../config/index.js';
+import ApiError from '../../errors/ApiError.js';
+import { jwtHelpers } from '../../helpers/jwtHelpers.js';
 const auth = (...requiredRoles) => async (req, res, next) => {
     try {
         //get authorization token

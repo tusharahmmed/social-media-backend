@@ -1,9 +1,9 @@
 import bcrypt from 'bcrypt';
 import httpStatus from 'http-status';
-import config from '../../../config';
-import ApiError from '../../../errors/ApiError';
-import { jwtHelpers } from '../../../helpers/jwtHelpers';
-import prisma from '../../../shared/prisma';
+import config from '../../../config/index.js';
+import ApiError from '../../../errors/ApiError.js';
+import { jwtHelpers } from '../../../helpers/jwtHelpers.js';
+import prisma from '../../../shared/prisma.js';
 const signup = async (payload) => {
     // hash password
     if (payload?.password) {

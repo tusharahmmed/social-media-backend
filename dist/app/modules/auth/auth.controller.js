@@ -1,8 +1,8 @@
 import httpStatus from 'http-status';
-import config from '../../../config';
-import catchAsync from '../../../shared/catchAsync';
-import sendResponse from '../../../shared/sendResponse';
-import { AuthService } from './auth.service';
+import config from '../../../config/index.js';
+import catchAsync from '../../../shared/catchAsync.js';
+import sendResponse from '../../../shared/sendResponse.js';
+import { AuthService } from './auth.service.js';
 const signup = catchAsync(async (req, res) => {
     const { refreshToken, accessToken } = await AuthService.signup(req.body);
     // set refresh token to cookie

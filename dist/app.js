@@ -1,9 +1,9 @@
 import cors from 'cors';
 import express, {} from 'express';
 import httpStatus from 'http-status';
-import globalErrorHandler from './app/middlewares/globalErrorHandler';
+import globalErrorHandler from './app/middlewares/globalErrorHandler.js';
 import cookieParser from 'cookie-parser';
-import { applicationRoutes } from './app/routes';
+import { applicationRoutes } from './app/routes/index.js';
 const app = express();
 app.use(cors());
 app.use(cookieParser());

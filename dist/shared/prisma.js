@@ -1,5 +1,5 @@
-import { PrismaClient } from '../generated/prisma/client';
-import config from '../config';
+import { PrismaClient } from '../generated/prisma/client.js';
+import config from '../config/index.js';
 import { PrismaPg } from '@prisma/adapter-pg';
 const adapter = new PrismaPg({
     connectionString: config.database_url,
