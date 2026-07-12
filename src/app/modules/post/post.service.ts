@@ -74,6 +74,17 @@ const getAllPosts = async (
       author: {
         select: { id: true, first_name: true, last_name: true },
       },
+      post_reactions: {
+        take: 5,
+        select: {
+          reacted_user: {
+            select: { id: true, first_name: true, last_name: true },
+          },
+        },
+      },
+      _count: {
+        select: { post_reactions: true },
+      },
     },
   });
 
@@ -109,6 +120,17 @@ const getMyPosts = async (
     include: {
       author: {
         select: { id: true, first_name: true, last_name: true },
+      },
+      post_reactions: {
+        take: 5,
+        select: {
+          reacted_user: {
+            select: { id: true, first_name: true, last_name: true },
+          },
+        },
+      },
+      _count: {
+        select: { post_reactions: true },
       },
     },
   });
