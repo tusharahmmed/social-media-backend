@@ -22,8 +22,10 @@ model User {
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  posts          Post[]
-  post_reactions PostReaction[]
+  posts             Post[]
+  post_reactions    PostReaction[]
+  comments          Comment[]
+  comment_reactions CommentReaction[]
 
   @@map("users")
 }
@@ -46,6 +48,7 @@ model Post {
   updated_at DateTime @updatedAt
 
   post_reactions PostReaction[]
+  comments       Comment[]
 
   @@map("posts")
 }
@@ -61,4 +64,39 @@ model PostReaction {
 
   @@id([user_id, post_id])
   @@map("post_reactions")
+}
+
+model Comment {
+  id      String @id @default(uuid())
+  message String
+
+  user_id String
+  user    User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  post_id String
+  post    Post   @relation(fields: [post_id], references: [id], onDelete: Cascade)
+
+  parent_id String?
+  parent    Comment?  @relation("Comment_replies", fields: [parent_id], references: [id], onDelete: Cascade)
+  replies   Comment[] @relation("Comment_replies")
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  comment_reactions CommentReaction[]
+
+  @@map("comments")
+}
+
+model CommentReaction {
+  user_id      String
+  reacted_user User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  comment_id String
+  comment    Comment @relation(fields: [comment_id], references: [id], onDelete: Cascade)
+
+  created_at DateTime @default(now())
+
+  @@id([user_id, comment_id])
+  @@map("comment_reactions")
 }
