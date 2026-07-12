@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable no-unused-vars */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import httpStatus from 'http-status';
@@ -103,8 +104,71 @@ const toggleLikeOnComment = async (commentId: string, userId: string) => {
   return result;
 };
 
+const getAllReactors = async (
+  options: IPaginationOptions,
+  commentId: string,
+  userId: string,
+): Promise<IGenericResponse<any>> => {
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+
+  // validate
+  const exist = await prisma.comment.findUnique({
+    where: {
+      id: commentId,
+    },
+    include: {
+      post: {
+        select: {
+          author_id: true,
+        },
+      },
+    },
+  });
+
+  if (!exist) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Comment not found');
+  }
+  if (exist.post.author_id !== userId) {
+    throw new ApiError(
+      httpStatus.FORBIDDEN,
+      "You don't have access to see this",
+    );
+  }
+
+  const result = await prisma.commentReaction.findMany({
+    where: {
+      comment_id: commentId,
+    },
+    orderBy: {
+      created_at: 'desc',
+    },
+    skip,
+    take: limit,
+    select: {
+      created_at: true,
+      reacted_user: {
+        select: {
+          id: true,
+          first_name: true,
+          last_name: true,
+        },
+      },
+    },
+  });
+
+  const total = await prisma.commentReaction.count({
+    where: { comment_id: commentId },
+  });
+
+  return {
+    meta: { total, page, limit },
+    data: result,
+  };
+};
+
 export const CommentService = {
   createComment,
   getAllCommentByPostId,
   toggleLikeOnComment,
+  getAllReactors,
 };

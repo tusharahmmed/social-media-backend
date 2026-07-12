@@ -19,6 +19,8 @@ router.post(
   CommentController.toggleLikeOnComment,
 );
 
+router.get('/reacts/:comment_id', auth(), CommentController.getAllReactors);
+
 router.get('/:post_id', auth(), CommentController.getAllCommentByPostId);
 
 export const CommentRoutes = router;
