@@ -35,7 +35,24 @@ const getAllPosts = catchAsync(async (req, res) => {
   });
 });
 
+const getMyPosts = catchAsync(async (req, res) => {
+  const options = pickFields(req.query, PAGINATION_FIELDS);
+  const user = req.user as any;
+  console.log();
+
+  const result = await PostService.getMyPosts(options, user.id);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Posts retrieved successfully',
+    meta: result.meta,
+    data: result.data,
+  });
+});
+
 export const PostController = {
   createPost,
   getAllPosts,
+  getMyPosts,
 };

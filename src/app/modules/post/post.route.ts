@@ -15,6 +15,8 @@ router.post(
   PostController.createPost,
 );
 
+router.get('/my-posts', auth(), PostController.getMyPosts);
+
 router.get('/', auth(), PostController.getAllPosts);
 
 export const PostRoutes = router;

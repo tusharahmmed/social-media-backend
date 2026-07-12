@@ -89,7 +89,44 @@ const getAllPosts = async (
   };
 };
 
+const getMyPosts = async (
+  options: IPaginationOptions,
+  userId: string,
+): Promise<IGenericResponse<Post[]>> => {
+  // paginatin
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+
+  const result = await prisma.post.findMany({
+    where: {
+      author_id: userId,
+    },
+    //pagination
+    orderBy: {
+      createdAt: 'desc',
+    },
+    skip,
+    take: limit,
+    include: {
+      author: {
+        select: { id: true, first_name: true, last_name: true },
+      },
+    },
+  });
+
+  const total = await prisma.post.count({ where: { author_id: userId } });
+
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
+};
+
 export const PostService = {
   createPost,
   getAllPosts,
+  getMyPosts,
 };
