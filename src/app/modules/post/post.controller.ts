@@ -38,7 +38,6 @@ const getAllPosts = catchAsync(async (req, res) => {
 const getMyPosts = catchAsync(async (req, res) => {
   const options = pickFields(req.query, PAGINATION_FIELDS);
   const user = req.user as any;
-  console.log();
 
   const result = await PostService.getMyPosts(options, user.id);
 
@@ -51,8 +50,22 @@ const getMyPosts = catchAsync(async (req, res) => {
   });
 });
 
+const toggleLikeOnPost = catchAsync(async (req, res) => {
+  const { post_id } = req.params;
+  const user = req.user as any;
+
+  const result = await PostService.toggleLikeOnPost(post_id as string, user.id);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: result,
+  });
+});
+
 export const PostController = {
   createPost,
   getAllPosts,
   getMyPosts,
+  toggleLikeOnPost,
 };

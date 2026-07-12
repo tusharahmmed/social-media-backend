@@ -66,7 +66,7 @@ const getAllPosts = async (
     },
     //pagination
     orderBy: {
-      createdAt: 'desc',
+      created_at: 'desc',
     },
     skip,
     take: limit,
@@ -102,7 +102,7 @@ const getMyPosts = async (
     },
     //pagination
     orderBy: {
-      createdAt: 'desc',
+      created_at: 'desc',
     },
     skip,
     take: limit,
@@ -125,8 +125,46 @@ const getMyPosts = async (
   };
 };
 
+const toggleLikeOnPost = async (postId: string, userId: string) => {
+  // transaction start
+  const result = await prisma.$transaction(async tx => {
+    const exist = await tx.postReaction.findFirst({
+      where: {
+        post_id: postId,
+        user_id: userId,
+      },
+    });
+
+    if (exist) {
+      const deletedResult = await tx.postReaction.delete({
+        where: {
+          user_id_post_id: {
+            user_id: userId,
+            post_id: postId,
+          },
+        },
+      });
+
+      return 'Reaction deleted successfully';
+    } else {
+      const insertedResult = await tx.postReaction.create({
+        data: {
+          post_id: postId,
+          user_id: userId,
+        },
+      });
+
+      return 'Reaction created successfully';
+    }
+  });
+  // transaction end
+
+  return result;
+};
+
 export const PostService = {
   createPost,
   getAllPosts,
   getMyPosts,
+  toggleLikeOnPost,
 };

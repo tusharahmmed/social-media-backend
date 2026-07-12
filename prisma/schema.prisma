@@ -19,9 +19,11 @@ model User {
   email      String @unique
   password   String
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  posts     Post[]
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  posts          Post[]
+  post_reactions PostReaction[]
 
   @@map("users")
 }
@@ -40,6 +42,23 @@ model Post {
   author_id String
   author    User   @relation(fields: [author_id], references: [id], onDelete: Cascade)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  post_reactions PostReaction[]
+
+  @@map("posts")
+}
+
+model PostReaction {
+  user_id      String
+  reacted_user User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  post_id String
+  post    Post   @relation(fields: [post_id], references: [id], onDelete: Cascade)
+
+  created_at DateTime @default(now())
+
+  @@id([user_id, post_id])
+  @@map("post_reactions")
 }

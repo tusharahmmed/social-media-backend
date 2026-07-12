@@ -15,6 +15,8 @@ router.post(
   PostController.createPost,
 );
 
+router.post('/toggle-like/:post_id', auth(), PostController.toggleLikeOnPost);
+
 router.get('/my-posts', auth(), PostController.getMyPosts);
 
 router.get('/', auth(), PostController.getAllPosts);
