@@ -1,0 +1,17 @@
+import { Router } from 'express';
+import { FileUploadHelper } from '../../../helpers/FileUploadHelper';
+import auth from '../../middlewares/auth';
+import validateFormDataRequest from '../../middlewares/validateFormDataRequest';
+import { PostController } from './post.controller';
+import { PostValidation } from './post.validation';
+
+const router = Router();
+
+router.post(
+  '/create-new',
+  auth(),
+  FileUploadHelper.multerUpload.single('file'),
+  validateFormDataRequest(PostValidation.createPost),
+  PostController.createPost,
+);
+export const PostRoutes = router;
