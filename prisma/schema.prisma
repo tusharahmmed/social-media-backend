@@ -21,6 +21,25 @@ model User {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  posts     Post[]
 
   @@map("users")
+}
+
+enum POST_MODE_TYPE {
+  public
+  private
+}
+
+model Post {
+  id        String         @id @default(uuid())
+  title     String
+  thumbnail String
+  mode      POST_MODE_TYPE @default(public)
+
+  author_id String
+  author    User   @relation(fields: [author_id], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
