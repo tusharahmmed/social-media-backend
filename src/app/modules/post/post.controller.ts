@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import httpStatus from 'http-status';
+import { PAGINATION_FIELDS } from '../../../constants/pagination';
 import catchAsync from '../../../shared/catchAsync';
 import sendResponse from '../../../shared/sendResponse';
 import { pickFields } from '../../../shared/utils';
@@ -20,6 +21,21 @@ const createPost = catchAsync(async (req, res) => {
   });
 });
 
+const getAllPosts = catchAsync(async (req, res) => {
+  const options = pickFields(req.query, PAGINATION_FIELDS);
+
+  const result = await PostService.getAllPosts(options);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Posts retrieved successfully',
+    meta: result.meta,
+    data: result.data,
+  });
+});
+
 export const PostController = {
   createPost,
+  getAllPosts,
 };

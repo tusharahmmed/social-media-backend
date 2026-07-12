@@ -14,4 +14,7 @@ router.post(
   validateFormDataRequest(PostValidation.createPost),
   PostController.createPost,
 );
+
+router.get('/', auth(), PostController.getAllPosts);
+
 export const PostRoutes = router;

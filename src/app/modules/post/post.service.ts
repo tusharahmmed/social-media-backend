@@ -4,10 +4,13 @@ import httpStatus from 'http-status';
 import ApiError from '../../../errors/ApiError';
 import type { Post } from '../../../generated/prisma/client';
 import { FileUploadHelper } from '../../../helpers/FileUploadHelper';
+import { paginationHelpers } from '../../../helpers/paginationHelper';
+import type { IGenericResponse } from '../../../interfaces/common';
 import type {
   ICloudinaryResponse,
   IUploadFile,
 } from '../../../interfaces/file';
+import type { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
 
 const createPost = async (
@@ -50,6 +53,43 @@ const createPost = async (
   return result;
 };
 
+const getAllPosts = async (
+  options: IPaginationOptions,
+  // filters: IProductFilters,
+): Promise<IGenericResponse<Post[]>> => {
+  // paginatin
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+
+  const result = await prisma.post.findMany({
+    where: {
+      mode: 'public',
+    },
+    //pagination
+    orderBy: {
+      createdAt: 'desc',
+    },
+    skip,
+    take: limit,
+    include: {
+      author: {
+        select: { id: true, first_name: true, last_name: true },
+      },
+    },
+  });
+
+  const total = await prisma.post.count({ where: { mode: 'public' } });
+
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
+};
+
 export const PostService = {
   createPost,
+  getAllPosts,
 };
