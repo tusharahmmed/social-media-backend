@@ -63,9 +63,30 @@ const toggleLikeOnPost = catchAsync(async (req, res) => {
   });
 });
 
+const getAllReactors = catchAsync(async (req, res) => {
+  const options = pickFields(req.query, PAGINATION_FIELDS);
+  const { post_id } = req.params;
+  const user = req.user as any;
+
+  const result = await PostService.getAllReactors(
+    options,
+    post_id as string,
+    user.id,
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Reactors retrieved successfully',
+    meta: result.meta,
+    data: result.data,
+  });
+});
+
 export const PostController = {
   createPost,
   getAllPosts,
   getMyPosts,
   toggleLikeOnPost,
+  getAllReactors,
 };

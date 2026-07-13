@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable no-unused-vars */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import httpStatus from 'http-status';
@@ -184,9 +185,65 @@ const toggleLikeOnPost = async (postId: string, userId: string) => {
   return result;
 };
 
+const getAllReactors = async (
+  options: IPaginationOptions,
+  postId: string,
+  userId: string,
+): Promise<IGenericResponse<any>> => {
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+
+  // validate
+  const exist = await prisma.post.findUnique({
+    where: {
+      id: postId,
+    },
+  });
+
+  if (!exist) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Comment not found');
+  }
+  if (exist.author_id !== userId) {
+    throw new ApiError(
+      httpStatus.FORBIDDEN,
+      "You don't have access to see this",
+    );
+  }
+
+  const result = await prisma.postReaction.findMany({
+    where: {
+      post_id: postId,
+    },
+    orderBy: {
+      created_at: 'desc',
+    },
+    skip,
+    take: limit,
+    select: {
+      created_at: true,
+      reacted_user: {
+        select: {
+          id: true,
+          first_name: true,
+          last_name: true,
+        },
+      },
+    },
+  });
+
+  const total = await prisma.postReaction.count({
+    where: { post_id: postId },
+  });
+
+  return {
+    meta: { total, page, limit },
+    data: result,
+  };
+};
+
 export const PostService = {
   createPost,
   getAllPosts,
   getMyPosts,
   toggleLikeOnPost,
+  getAllReactors,
 };
