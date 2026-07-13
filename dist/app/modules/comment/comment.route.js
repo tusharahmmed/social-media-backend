@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import auth from '../../middlewares/auth.js';
+import validateRequest from '../../middlewares/validateRequest.js';
+import { CommentController } from './comment.controller.js';
+import { CommentValidation } from './comment.validation.js';
+const router = Router();
+router.post('/create-new', auth(), validateRequest(CommentValidation.createComment), CommentController.createComment);
+router.post('/toggle-like/:comment_id', auth(), CommentController.toggleLikeOnComment);
+router.get('/reacts/:comment_id', auth(), CommentController.getAllReactors);
+router.get('/:post_id', auth(), CommentController.getAllCommentByPostId);
+export const CommentRoutes = router;

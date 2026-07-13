@@ -1,0 +1,13 @@
+import { Router } from 'express';
+import { FileUploadHelper } from '../../../helpers/FileUploadHelper.js';
+import auth from '../../middlewares/auth.js';
+import validateFormDataRequest from '../../middlewares/validateFormDataRequest.js';
+import { PostController } from './post.controller.js';
+import { PostValidation } from './post.validation.js';
+const router = Router();
+router.post('/create-new', auth(), FileUploadHelper.multerUpload.single('file'), validateFormDataRequest(PostValidation.createPost), PostController.createPost);
+router.post('/toggle-like/:post_id', auth(), PostController.toggleLikeOnPost);
+router.get('/reacts/:post_id', auth(), PostController.getAllReactors);
+router.get('/my-posts', auth(), PostController.getMyPosts);
+router.get('/', auth(), PostController.getAllPosts);
+export const PostRoutes = router;
