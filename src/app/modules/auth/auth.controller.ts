@@ -21,7 +21,7 @@ const signup = catchAsync(async (req, res) => {
     statusCode: httpStatus.OK,
     success: true,
     message: 'User created successfully!',
-    data: accessToken,
+    data: { accessToken },
   });
 });
 
