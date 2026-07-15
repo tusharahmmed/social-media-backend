@@ -24,7 +24,8 @@ const createComment = catchAsync(async (req, res) => {
 const getAllCommentByPostId = catchAsync(async (req, res) => {
     const options = pickFields(req.query, PAGINATION_FIELDS);
     const { post_id } = req.params;
-    const result = await CommentService.getAllCommentByPostId(options, post_id);
+    const user = req.user;
+    const result = await CommentService.getAllCommentByPostId(options, post_id, user.id);
     sendResponse(res, {
         statusCode: httpStatus.OK,
         success: true,
@@ -40,7 +41,8 @@ const toggleLikeOnComment = catchAsync(async (req, res) => {
     sendResponse(res, {
         statusCode: httpStatus.OK,
         success: true,
-        message: result,
+        message: result.message,
+        data: result.data,
     });
 });
 const getAllReactors = catchAsync(async (req, res) => {

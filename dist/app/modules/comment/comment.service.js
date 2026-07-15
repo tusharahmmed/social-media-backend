@@ -1,6 +1,4 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable no-unused-vars */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import httpStatus from 'http-status';
 import ApiError from '../../../errors/ApiError.js';
 import { paginationHelpers } from '../../../helpers/paginationHelper.js';
@@ -23,7 +21,7 @@ const createComment = async (payload, user_id) => {
     });
     return result;
 };
-const getAllCommentByPostId = async (options, postId) => {
+const getAllCommentByPostId = async (options, postId, requestedUserId) => {
     const { page, limit, skip } = paginationHelpers.calculatePagination(options);
     const allComments = await prisma.comment.findMany({
         where: {
@@ -35,6 +33,14 @@ const getAllCommentByPostId = async (options, postId) => {
         include: {
             user: {
                 select: { id: true, first_name: true, last_name: true },
+            },
+            comment_reactions: {
+                where: { user_id: requestedUserId },
+                select: {
+                    reacted_user: {
+                        select: { id: true, first_name: true, last_name: true },
+                    },
+                },
             },
             _count: {
                 select: { comment_reactions: true },
@@ -66,8 +72,17 @@ const toggleLikeOnComment = async (commentId, userId) => {
                         comment_id: commentId,
                     },
                 },
+                select: {
+                    reacted_user: {
+                        select: {
+                            id: true,
+                            first_name: true,
+                            last_name: true,
+                        },
+                    },
+                },
             });
-            return 'Reaction deleted successfully';
+            return { data: deletedResult, message: 'unreacted' };
         }
         else {
             const insertedResult = await tx.commentReaction.create({
@@ -75,8 +90,17 @@ const toggleLikeOnComment = async (commentId, userId) => {
                     comment_id: commentId,
                     user_id: userId,
                 },
+                select: {
+                    reacted_user: {
+                        select: {
+                            id: true,
+                            first_name: true,
+                            last_name: true,
+                        },
+                    },
+                },
             });
-            return 'Reaction created successfully';
+            return { data: insertedResult, message: 'reacted' };
         }
     });
     // transaction end

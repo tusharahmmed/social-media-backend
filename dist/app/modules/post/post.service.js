@@ -35,7 +35,9 @@ const createPost = async (payload, file, user_id) => {
     });
     return result;
 };
-const getAllPosts = async (options) => {
+const getAllPosts = async (options, 
+// filters: IProductFilters,
+requestedUserId) => {
     // paginatin
     const { page, limit, skip } = paginationHelpers.calculatePagination(options);
     const result = await prisma.post.findMany({
@@ -53,7 +55,7 @@ const getAllPosts = async (options) => {
                 select: { id: true, first_name: true, last_name: true },
             },
             post_reactions: {
-                take: 5,
+                where: { user_id: requestedUserId },
                 select: {
                     reacted_user: {
                         select: { id: true, first_name: true, last_name: true },
@@ -61,7 +63,7 @@ const getAllPosts = async (options) => {
                 },
             },
             _count: {
-                select: { post_reactions: true },
+                select: { post_reactions: true, comments: true },
             },
         },
     });
@@ -132,8 +134,17 @@ const toggleLikeOnPost = async (postId, userId) => {
                         post_id: postId,
                     },
                 },
+                select: {
+                    reacted_user: {
+                        select: {
+                            id: true,
+                            first_name: true,
+                            last_name: true,
+                        },
+                    },
+                },
             });
-            return 'Reaction deleted successfully';
+            return { data: deletedResult, message: 'unreacted' };
         }
         else {
             const insertedResult = await tx.postReaction.create({
@@ -141,8 +152,17 @@ const toggleLikeOnPost = async (postId, userId) => {
                     post_id: postId,
                     user_id: userId,
                 },
+                select: {
+                    reacted_user: {
+                        select: {
+                            id: true,
+                            first_name: true,
+                            last_name: true,
+                        },
+                    },
+                },
             });
-            return 'Reaction created successfully';
+            return { data: insertedResult, message: 'reacted' };
         }
     });
     // transaction end

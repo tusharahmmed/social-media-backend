@@ -5,7 +5,9 @@ import globalErrorHandler from './app/middlewares/globalErrorHandler.js';
 import cookieParser from 'cookie-parser';
 import { applicationRoutes } from './app/routes/index.js';
 const app = express();
-app.use(cors());
+app.use(cors({
+    credentials: true,
+}));
 app.use(cookieParser());
 //parser
 app.use(express.json());

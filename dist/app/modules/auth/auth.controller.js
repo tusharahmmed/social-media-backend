@@ -11,14 +11,14 @@ const signup = catchAsync(async (req, res) => {
         secure: config.env === 'production',
         sameSite: 'none',
         // secure: false,
-        // domain: '4u-frontend.vercel.app',
+        domain: 'buddy-script-media.netlify.app',
         expires: new Date(Date.now() + 12 * 30 * 24 * 3600000), // 1year
     });
     sendResponse(res, {
         statusCode: httpStatus.OK,
         success: true,
         message: 'User created successfully!',
-        data: accessToken,
+        data: { accessToken },
     });
 });
 const signin = catchAsync(async (req, res) => {
@@ -29,7 +29,7 @@ const signin = catchAsync(async (req, res) => {
         secure: config.env === 'production',
         sameSite: 'none',
         // secure: false,
-        // domain: '4u-frontend.vercel.app',
+        domain: 'buddy-script-media.netlify.app',
         expires: new Date(Date.now() + 12 * 30 * 24 * 3600000), // 1year
     });
     sendResponse(res, {
