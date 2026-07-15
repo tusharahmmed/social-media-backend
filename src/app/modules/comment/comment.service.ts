@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable no-unused-vars */
-/* eslint-disable @typescript-eslint/no-unused-vars */
+
 import httpStatus from 'http-status';
 import ApiError from '../../../errors/ApiError';
 import type { Comment } from '../../../generated/prisma/client';
@@ -35,6 +34,7 @@ const createComment = async (payload: Partial<Comment>, user_id: string) => {
 const getAllCommentByPostId = async (
   options: IPaginationOptions,
   postId: string,
+  requestedUserId: string,
 ): Promise<IGenericResponse<CommentWithUser[]>> => {
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
 
@@ -48,6 +48,14 @@ const getAllCommentByPostId = async (
     include: {
       user: {
         select: { id: true, first_name: true, last_name: true },
+      },
+      comment_reactions: {
+        where: { user_id: requestedUserId },
+        select: {
+          reacted_user: {
+            select: { id: true, first_name: true, last_name: true },
+          },
+        },
       },
       _count: {
         select: { comment_reactions: true },
@@ -85,18 +93,36 @@ const toggleLikeOnComment = async (commentId: string, userId: string) => {
             comment_id: commentId,
           },
         },
+        select: {
+          reacted_user: {
+            select: {
+              id: true,
+              first_name: true,
+              last_name: true,
+            },
+          },
+        },
       });
 
-      return 'Reaction deleted successfully';
+      return { data: deletedResult, message: 'unreacted' };
     } else {
       const insertedResult = await tx.commentReaction.create({
         data: {
           comment_id: commentId,
           user_id: userId,
         },
+        select: {
+          reacted_user: {
+            select: {
+              id: true,
+              first_name: true,
+              last_name: true,
+            },
+          },
+        },
       });
 
-      return 'Reaction created successfully';
+      return { data: insertedResult, message: 'reacted' };
     }
   });
   // transaction end
