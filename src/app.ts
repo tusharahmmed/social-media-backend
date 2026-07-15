@@ -15,6 +15,7 @@ const app: Application = express();
 
 app.use(
   cors({
+    origin: 'https://buddy-script-media.netlify.app',
     credentials: true,
   }),
 );

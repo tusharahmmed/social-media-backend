@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser';
 import { applicationRoutes } from './app/routes/index.js';
 const app = express();
 app.use(cors({
+    origin: 'https://buddy-script-media.netlify.app',
     credentials: true,
 }));
 app.use(cookieParser());
