@@ -57,6 +57,7 @@ const createPost = async (
 const getAllPosts = async (
   options: IPaginationOptions,
   // filters: IProductFilters,
+  requestedUserId: string,
 ): Promise<IGenericResponse<Post[]>> => {
   // paginatin
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
@@ -76,7 +77,7 @@ const getAllPosts = async (
         select: { id: true, first_name: true, last_name: true },
       },
       post_reactions: {
-        take: 5,
+        where: { user_id: requestedUserId },
         select: {
           reacted_user: {
             select: { id: true, first_name: true, last_name: true },
@@ -84,7 +85,7 @@ const getAllPosts = async (
         },
       },
       _count: {
-        select: { post_reactions: true },
+        select: { post_reactions: true, comments: true },
       },
     },
   });
@@ -166,18 +167,36 @@ const toggleLikeOnPost = async (postId: string, userId: string) => {
             post_id: postId,
           },
         },
+        select: {
+          reacted_user: {
+            select: {
+              id: true,
+              first_name: true,
+              last_name: true,
+            },
+          },
+        },
       });
 
-      return 'Reaction deleted successfully';
+      return { data: deletedResult, message: 'unreacted' };
     } else {
       const insertedResult = await tx.postReaction.create({
         data: {
           post_id: postId,
           user_id: userId,
         },
+        select: {
+          reacted_user: {
+            select: {
+              id: true,
+              first_name: true,
+              last_name: true,
+            },
+          },
+        },
       });
 
-      return 'Reaction created successfully';
+      return { data: insertedResult, message: 'reacted' };
     }
   });
   // transaction end
