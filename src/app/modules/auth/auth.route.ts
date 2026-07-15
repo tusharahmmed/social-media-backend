@@ -1,12 +1,4 @@
-import {
-  type NextFunction,
-  type Request,
-  type Response,
-  Router,
-} from 'express';
-import httpStatus from 'http-status';
-import config from '../../../config';
-import ApiError from '../../../errors/ApiError';
+import { Router } from 'express';
 import validateRequest from '../../middlewares/validateRequest';
 import { AuthController } from './auth.controller';
 import { AuthValidation } from './auth.validation';
@@ -51,12 +43,6 @@ const router = Router();
  */
 router.post(
   '/sign-up',
-  (req: Request, res: Response, next: NextFunction) => {
-    if (config.env === 'production') {
-      throw new ApiError(httpStatus.NOT_FOUND, 'API Not Found');
-    }
-    next();
-  },
   validateRequest(AuthValidation.signup),
   AuthController.signup,
 );

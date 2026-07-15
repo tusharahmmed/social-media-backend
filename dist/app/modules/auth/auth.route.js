@@ -1,7 +1,4 @@
 import { Router, } from 'express';
-import httpStatus from 'http-status';
-import config from '../../../config/index.js';
-import ApiError from '../../../errors/ApiError.js';
 import validateRequest from '../../middlewares/validateRequest.js';
 import { AuthController } from './auth.controller.js';
 import { AuthValidation } from './auth.validation.js';
@@ -43,9 +40,6 @@ const router = Router();
  *         description: API Not Found (in production)
  */
 router.post('/sign-up', (req, res, next) => {
-    if (config.env === 'production') {
-        throw new ApiError(httpStatus.NOT_FOUND, 'API Not Found');
-    }
     next();
 }, validateRequest(AuthValidation.signup), AuthController.signup);
 /**
